@@ -609,9 +609,13 @@ float4 main(
   SV_Target.y = _159;
   SV_Target.z = _160;
   SV_Target.w = (((_111 - _186) * select((min(((SV_Position.w * SV_Position.z) / SV_Position.w), SV_Position.z) < _180.x), 0.0f, 1.0f)) + _186);
-  renodx::draw::Config config = GetIntermediateConfig();
-  SV_Target.rgb = renodx::color::srgb::DecodeSafe(SV_Target.rgb);
-  config.intermediate_scaling *= RENODX_GRAPHICS_WHITE_NITS / RENODX_DIFFUSE_WHITE_NITS;  // Should be considered UI
-  SV_Target.rgb = renodx::draw::RenderIntermediatePass(SV_Target.rgb, config);
+  // Unreal HDR: keep combat UI in engine gamma for UI composite
+  if (CUSTOM_UNREAL_HDR != 1.f) {
+    renodx::draw::Config config = GetIntermediateConfig();
+    SV_Target.rgb = renodx::color::srgb::DecodeSafe(SV_Target.rgb);
+    config.intermediate_scaling *= RENODX_GRAPHICS_WHITE_NITS / RENODX_DIFFUSE_WHITE_NITS;  // Should be considered UI
+    SV_Target.rgb = renodx::draw::RenderIntermediatePass(SV_Target.rgb, config);
+  }
   return SV_Target;
 }
+
